@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #todo { max-width: 400px; margin: auto; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 8px; border: 1px solid #ccc; margin: 5px 0; display: flex; justify-content: space-between; }
+        .remove { cursor: pointer; color: red; }
+    </style>
+</head>
+<body>
+    <div id="todo">
+        <h1>To-Do List</h1>
+        <input type="text" id="task" placeholder="Add a new task..." />
+        <button id="addButton">Add</button>
+        <ul id="taskList"></ul>
+    </div>
+    <script>
+        const taskInput = document.getElementById('task');
+        const addButton = document.getElementById('addButton');
+        const taskList = document.getElementById('taskList');
+        
+        // Load tasks from local storage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        tasks.forEach(task => addTaskToDOM(task));
+        
+        // Add task function
+        function addTask() {
+            const task = taskInput.value;
+            if (task) {
+                tasks.push(task);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                addTaskToDOM(task);
+                taskInput.value = '';
+            }
+        }
+        
+        // Function to add task to the DOM
+        function addTaskToDOM(task) {
+            const li = document.createElement('li');
+            li.textContent = task;
+            const removeButton = document.createElement('span');
+            removeButton.textContent = '❌';
+            removeButton.classList.add('remove');
+            removeButton.onclick = function() {
+                removeTask(task, li);
+            };
+            li.appendChild(removeButton);
+            taskList.appendChild(li);
+        }
+        
+        // Remove task function
+        function removeTask(task, li) {
+            tasks = tasks.filter(t => t !== task);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            li.remove();
+        }
+        
+        // Event listener for Add button
+        addButton.addEventListener('click', addTask);
+        
+        // Event listener for Enter key
+        taskInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') addTask();
+        });
+    </script>
+</body>
+</html>
